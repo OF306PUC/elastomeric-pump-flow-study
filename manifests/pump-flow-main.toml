@@ -102,8 +102,14 @@ SEN4 = "FTAUNUGK"
 #   C2 rep_2  LOTC  SEN1  T02b      planned T02 SEN4  (SEN4 faulty)
 #   C2 rep_3  LOTA  SEN2  T02b      planned T03 SEN1  (brought forward from T03)
 # Consequences for the design: C2 has two runs in one block (T02b); C2 now uses
-# SEN1 ×2, SEN2 ×3, SEN3 ×2 and never SEN4; T03 has no C2 left and still lists
-# C1 rep_3 on SEN4, so T03 must be re-planned without SEN4 before it starts.
+# SEN1 ×2, SEN2 ×3, SEN3 ×2 and never SEN4.
+# T03 (re-planned 2026-11-30) runs three conditions on the three working sensors:
+#   C0 rep_3  LOTC  SEN3  T03       as planned
+#   C1 rep_3  LOTB  SEN1  T03       planned SEN4  (SEN4 faulty; SEN1 freed by C2)
+#   C3 rep_3  LOTB  SEN2  T03       as planned
+# Its C2 (rep_3) was already measured in T02b. T04–T07 each still list one run
+# on SEN4 (C0 rep_4, C0 rep_5, C1 rep_6, C3 rep_7); together with the repeat of
+# C3 rep_1 they must be re-planned on three sensors before T04 starts.
 
 [plan.C0]
 rep_1 = { tanda = "T01", sensor = "SEN1", pump_lot = "LOTB" }
@@ -117,7 +123,7 @@ rep_7 = { tanda = "T07", sensor = "SEN3", pump_lot = "LOTA" }
 [plan.C1]
 rep_1 = { tanda = "T01", sensor = "SEN2", pump_lot = "LOTC" }
 rep_2 = { tanda = "T02c", sensor = "SEN3", pump_lot = "LOTB", planned_tanda = "T02" }
-rep_3 = { tanda = "T03", sensor = "SEN4", pump_lot = "LOTB" }
+rep_3 = { tanda = "T03", sensor = "SEN1", pump_lot = "LOTB", planned_sensor = "SEN4" }
 rep_4 = { tanda = "T04", sensor = "SEN1", pump_lot = "LOTA" }
 rep_5 = { tanda = "T05", sensor = "SEN3", pump_lot = "LOTA" }
 rep_6 = { tanda = "T06", sensor = "SEN4", pump_lot = "LOTA" }
