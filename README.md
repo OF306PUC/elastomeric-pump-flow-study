@@ -15,7 +15,7 @@ included as the submodule `driver/`.
 | What | Where | How it runs | Started with | Stopped by |
 |---|---|---|---|---|
 | **Flow logger** (one per sensor) | pi1, pi8, pi9, pi10 | **Docker container** `slf3s-logger`, detached | `./run.sh` | itself: flow stops, or `HOURS` reached |
-| **Ambient temperature** (SHT31) | pi12 | **systemd service** `sht31-logger@<tanda>` | `systemctl enable --now` | `systemctl disable --now` |
+| **Ambient temperature** (SHT31) | pi5 | **systemd service** `sht31-logger@<tanda>` | `systemctl enable --now` | `systemctl disable --now` |
 
 | Host | Sensor |
 |---|---|
@@ -23,7 +23,7 @@ included as the submodule `driver/`.
 | pi8 | SEN1 |
 | pi9 | SEN4 |
 | pi10 | SEN3 |
-| pi12 | SHT31 (ambient) |
+| pi5 | SHT31 (ambient) — pi12 until T03 |
 
 > ⚠ **The flow logger does not survive a reboot or power cut.** The container is
 > not restarted automatically — on purpose: relaunching under the same name
@@ -57,7 +57,7 @@ Each flow host needs Docker and the sensor cable plugged in
 cd ~/elastomeric-pump-flow-study && git pull
 ```
 
-### 2. Start the ambient temperature log (pi12) — before the first pump
+### 2. Start the ambient temperature log (pi5) — before the first pump
 
 ```bash
 sudo systemctl enable --now sht31-logger@T01
@@ -137,7 +137,7 @@ python3 driver/slf3s/check_readout.py data/C1_rep_1.bin # must say PASS
 
 A run that fails the check is replaced by a new replicate (methodology § 4.4).
 
-### 6. Stop the ambient log (pi12) — after the LAST run of the tanda
+### 6. Stop the ambient log (pi5) — after the LAST run of the tanda
 
 ```bash
 sudo systemctl disable --now sht31-logger@T01
@@ -152,7 +152,7 @@ python3 main.py --campaign main          # → results/campana-main/summary.md
 ```
 
 `fetch_data.sh` copies every run from pi1, pi8, pi9 and pi10 (and the ambient
-logs from pi12) and files each one **by what its CSV header says**:
+logs from pi5) and files each one **by what its CSV header says**:
 
 ```
 experimental_analysis/Temp/
@@ -161,7 +161,7 @@ experimental_analysis/Temp/
 │   └── ambient_TAMB1_<tanda>.csv                  its ambient log, once closed
 ├── campana-diag/<condition>/                  ← sensor diagnostics (no tanda), e.g. the series test
 ├── sin-campana/<configuration>/               ← runs launched without a manifest (e.g. offset tests)
-├── ambient/                                   ← SHT31 logs from pi12
+├── ambient/                                   ← SHT31 logs from pi5 (pi12 until T03)
 ├── _superseded/<date>/                        ← a previous version, whenever a run was replaced
 └── _incoming/<host>/                          ← raw mirror of each host's data/ (download cache)
 ```

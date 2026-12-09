@@ -182,7 +182,11 @@ def bubble_report(bubble: np.ndarray, t_h: np.ndarray, flow_corr: np.ndarray,
     removed_ml = 0.0
     if bubble.any() and len(t_s) == len(flow_corr):
         Ts = float(np.median(np.diff(t_s))) if len(t_s) > 1 else 0.0
-        removed_ml = float(np.sum(flow_corr[bubble] - baseline) * Ts / 60000.0)
+        # A minute that is all air carries no flow (NaN) yet can still be flagged
+        # high-flow, which puts it in the mask (C1_rep_3, 1-dic 10:21). It carried
+        # no measured excess, so it is left out of the sum instead of making it NaN.
+        carried = bubble & np.isfinite(flow_corr)
+        removed_ml = float(np.sum(flow_corr[carried] - baseline) * Ts / 60000.0)
     return {
         "n_samples": int(bubble.sum()),
         "fraction_total": round(float(bubble.mean()), 6),

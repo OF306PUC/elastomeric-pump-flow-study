@@ -9,11 +9,11 @@ output joins on time with the SLF3S flow logs.
 cmake -B build && cmake --build build
 ./build/sht31_logger --dry-run --sensor-id TEST --window-s 2 --interval-ms 200   # no hardware
 ./build/sht31_logger --sensor-id TAMB1 --tanda T03 --experiment pump-flow --campaign main \
-    --device-id pi12 --location junto_a_restrictores
+    --device-id pi5 --location junto_a_restrictores
 ```
 
 The user needs access to `/dev/i2c-1` (`sudo usermod -aG i2c $USER`, then log in again).
-## Install on the ambient host (pi12), once
+## Install on the ambient host (pi5), once
 
 ```
 cd ~/elastomeric-pump-flow-study/ambient-temp-meas
@@ -22,7 +22,7 @@ sudo cp sht31-logger@.service /etc/systemd/system/ && sudo systemctl daemon-relo
 ```
 
 The unit's paths assume the study is cloned in the home directory of user
-`rpi12`; edit `User=` and the paths otherwise.
+`control`; edit `User=` and the paths otherwise.
 
 ## One record per tanda
 

@@ -22,7 +22,7 @@ what each file says it is.
    _incoming/ and reported, never filed.
 4. A destination that already holds a DIFFERENT file is never overwritten: the
    old one is moved to Temp/_superseded/<date>/... first.
-5. The ambient temperature logs of pi12 are mirrored into Temp/ambient/, and a
+5. The ambient temperature logs of pi5 are mirrored into Temp/ambient/, and a
    CLOSED ambient log of a tanda (ambient_<sensor>_<tanda>.csv, ending in
    "# END") is also copied into that tanda's folder, so the folder holds
    everything measured during it.
@@ -44,7 +44,7 @@ INCOMING = TEMP / "_incoming"
 SUPERSEDED = TEMP / "_superseded"
 
 FLOW_HOSTS = ["pi1", "pi8", "pi9", "pi10"]
-AMBIENT_HOST = "pi12"
+AMBIENT_HOST = "pi5"   # was pi12 until T03; its board died on 2026-12-01
 # Tried in order, relative to the remote home: the study clone first, the old
 # driver clone while the hosts are being migrated.
 FLOW_DATA_DIRS = ["elastomeric-pump-flow-study/data",

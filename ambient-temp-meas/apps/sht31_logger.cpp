@@ -82,7 +82,7 @@ void usage(const char* prog) {
         "  --campaign ID       campaign id, as in the manifest (e.g. main)\n"
         "  --meta KEY=VALUE    extra header field, repeatable\n"
         "  --location TEXT     where it is mounted, e.g. junto_a_restrictores\n"
-        "  --device-id ID      logging host, e.g. pi12\n"
+        "  --device-id ID      logging host, e.g. pi5\n"
         "  --bus PATH          I2C bus (default /dev/i2c-1)\n"
         "  --address ADDR      0x44 (ADDR low, default) or 0x45\n"
         "  --interval-ms N     time between readings (default 1000)\n"
