@@ -66,11 +66,15 @@ unique_together = [["tanda", "sensor"]]
 # The driver rejects a run whose sensor= does not match the cable plugged into
 # the host — a launch file copied from another Pi. The serial is the CABLE's:
 # each sensor stays on its own cable (pi8 SEN1, pi1 SEN2, pi10 SEN3, pi9 SEN4).
+# 2026-12-14: SEN2's cable (FTAGHLMF) failed six times between T02 and T04 —
+# the sensor stopped answering or the USB dropped whenever the bench was handled.
+# SEN2 now reads through SEN4's cable; SEN4 (faulty, unused) keeps the old one.
+# Runs up to T04 were read through FTAGHLMF, from T05 on through FTAUNUGK.
 [adapters.sensor]
 SEN1 = "FTA3ZGRF"
-SEN2 = "FTAGHLMF"
+SEN2 = "FTAUNUGK"
 SEN3 = "FTAUNU9Z"
-SEN4 = "FTAUNUGK"
+SEN4 = "FTAGHLMF"
 
 # ── Run plan ─────────────────────────────────────────────────────────────────
 # The driver rejects a planned run launched with any other tanda, sensor or lot.
