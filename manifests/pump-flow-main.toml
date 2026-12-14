@@ -44,7 +44,8 @@ pump_lot = "^LOT[ABC]$"
 # Physical sensor label. Each sensor has its own systematic error (up to ±5 % of
 # reading per the datasheet), so the sensor is a factor, not a detail.
 sensor = "^SEN[1-4]$"
-# T01–T07 are planned; T08+ are for replacement runs. A letter suffix (T02b)
+# T01–T09 are planned (T08–T09 since the 2026-12-14 re-plan); T10+ are for
+# replacement runs. A letter suffix (T02b)
 # names the second part of a tanda that could not run all four together: its
 # runs were measured with each other, not with the rest of the tanda.
 tanda = "^T[0-9]{2}[a-z]?$"
@@ -107,16 +108,35 @@ SEN4 = "FTAUNUGK"
 #   C0 rep_3  LOTC  SEN3  T03       as planned
 #   C1 rep_3  LOTB  SEN1  T03       planned SEN4  (SEN4 faulty; SEN1 freed by C2)
 #   C3 rep_3  LOTB  SEN2  T03       as planned
-# Its C2 (rep_3) was already measured in T02b. T04–T07 each still list one run
-# on SEN4 (C0 rep_4, C0 rep_5, C1 rep_6, C3 rep_7); together with the repeat of
-# C3 rep_1 they must be re-planned on three sensors before T04 starts.
+# Its C2 (rep_3) was already measured in T02b.
+# T04–T07 run as planned on SEN1–SEN3, each without its SEN4 run. Those four runs
+# and a repeat of C3 rep_1 (excluded: SEN4 faulty) move to two new tandas
+# (re-planned 2026-12-14), keeping their planned lots:
+#   C0 rep_4  LOTC  SEN1  T08       planned T04 SEN4
+#   C1 rep_6  LOTA  SEN2  T08       planned T06 SEN4
+#   C3 rep_7  LOTB  SEN3  T08       planned T07 SEN4
+#   C0 rep_5  LOTA  SEN1  T09       planned T05 SEN4
+#   C3 rep_8  LOTA  SEN2  T09       repeats C3 rep_1 (same lot; SEN4 is out)
+# T05–T08 each leave out a different condition, so every pair of conditions is
+# measured together equally often (3 blocks each). T09 has a free slot (SEN3)
+# for replacing a failed run. C3 rep_8 is planned, not a replacement: the
+# replacement rule (keep the sensor) cannot be met with SEN4 out; launch it with
+# --meta replaces=rep_1 as well, so its data file records what it stands for.
+#
+#  tanda   SEN1        SEN2        SEN3
+#  T04    C1·LOTA     C2·LOTC     C3·LOTB
+#  T05    C2·LOTB     C3·LOTC     C1·LOTA
+#  T06    C3·LOTC     C0·LOTA     C2·LOTB
+#  T07    C1·LOTC     C2·LOTA     C0·LOTA
+#  T08    C0·LOTC     C1·LOTA     C3·LOTB
+#  T09    C0·LOTA     C3·LOTA     (free)
 
 [plan.C0]
 rep_1 = { tanda = "T01", sensor = "SEN1", pump_lot = "LOTB" }
 rep_2 = { tanda = "T02", sensor = "SEN2", pump_lot = "LOTB" }
 rep_3 = { tanda = "T03", sensor = "SEN3", pump_lot = "LOTC" }
-rep_4 = { tanda = "T04", sensor = "SEN4", pump_lot = "LOTC" }
-rep_5 = { tanda = "T05", sensor = "SEN4", pump_lot = "LOTA" }
+rep_4 = { tanda = "T08", sensor = "SEN1", pump_lot = "LOTC", planned_tanda = "T04", planned_sensor = "SEN4" }
+rep_5 = { tanda = "T09", sensor = "SEN1", pump_lot = "LOTA", planned_tanda = "T05", planned_sensor = "SEN4" }
 rep_6 = { tanda = "T06", sensor = "SEN2", pump_lot = "LOTA" }
 rep_7 = { tanda = "T07", sensor = "SEN3", pump_lot = "LOTA" }
 
@@ -126,7 +146,7 @@ rep_2 = { tanda = "T02c", sensor = "SEN3", pump_lot = "LOTB", planned_tanda = "T
 rep_3 = { tanda = "T03", sensor = "SEN1", pump_lot = "LOTB", planned_sensor = "SEN4" }
 rep_4 = { tanda = "T04", sensor = "SEN1", pump_lot = "LOTA" }
 rep_5 = { tanda = "T05", sensor = "SEN3", pump_lot = "LOTA" }
-rep_6 = { tanda = "T06", sensor = "SEN4", pump_lot = "LOTA" }
+rep_6 = { tanda = "T08", sensor = "SEN2", pump_lot = "LOTA", planned_tanda = "T06", planned_sensor = "SEN4" }
 rep_7 = { tanda = "T07", sensor = "SEN1", pump_lot = "LOTC" }
 
 [plan.C2]
@@ -145,4 +165,5 @@ rep_3 = { tanda = "T03", sensor = "SEN2", pump_lot = "LOTB" }
 rep_4 = { tanda = "T04", sensor = "SEN3", pump_lot = "LOTB" }
 rep_5 = { tanda = "T05", sensor = "SEN2", pump_lot = "LOTC" }
 rep_6 = { tanda = "T06", sensor = "SEN1", pump_lot = "LOTC" }
-rep_7 = { tanda = "T07", sensor = "SEN4", pump_lot = "LOTB" }
+rep_7 = { tanda = "T08", sensor = "SEN3", pump_lot = "LOTB", planned_tanda = "T07", planned_sensor = "SEN4" }
+rep_8 = { tanda = "T09", sensor = "SEN2", pump_lot = "LOTA" }
