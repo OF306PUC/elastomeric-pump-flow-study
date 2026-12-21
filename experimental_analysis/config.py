@@ -256,6 +256,32 @@ ONSET_OVERRIDES = {
         "T02: C3 was uncapped at ~14:01 without its catheter; the catheter was "
         "connected at 14:10, so the C3 configuration starts there",
     ),
+    ("main", "C3", "rep_6"): (
+        "2026-12-17T16:15:06-03:00",
+        "T06: uncapped at 16:15:06 (flow leaves zero in the 50 Hz record). The "
+        "capped zero of SEN1 had not settled (+0.2 µL/min, line relaxing behind "
+        "the C3 catheter), so the detector put t = 0 ~3.5 min before the uncapping",
+    ),
+}
+
+# ── Already flowing when logging started ─────────────────────────────────────
+# (campaign, condition, replicate) -> (max_missing_min, why). The liquid was
+# already flowing through the sensor at the first logged reading, so the fill is
+# not in the record. Declaring the run here lets it through the "already
+# infusing" gate (only where the zero offset comes from the sensor table, so the
+# zero is still known) and the onset is then detected as usual:
+#   - in a tanda with a capped hour, the confirmed onset is the uncapping, as for
+#     every capped run (B-027), so nothing the analysis uses is missing;
+#   - if the onset falls on the first reading instead, T_eff and V_disp are
+#     reported as LOWER BOUNDS, with at most `max_missing_min` missing.
+ALREADY_FLOWING_AT_START = {
+    ("main", "C3", "rep_6"): (
+        35.0,
+        "T06: SEN1 read ~93 µL/min with no air from its first reading "
+        "(2026-12-17 15:08:33 -03:00) and no arrival transient; it read dry at "
+        "14:33, so at most 35 min of flow precede the record (most likely 1-3 min: "
+        "the pump was probably filled first, just before logging started)",
+    ),
 }
 
 # ── Bubble transit rejection ──────────────────────────────────────────────────

@@ -383,9 +383,10 @@ def _focus_section(runs: list, curves: dict, params: dict) -> list:
             st = r["stats"]
             te = st["teff"]["T_eff_h"]
             v = st["volume"]["V_dispensed_mL"]
+            lb = "≥ " if st["teff"].get("lower_bound") else ""
             rows.append([
                 st["experiment_name"], cond,
-                _n(te, "{:.1f}"), _n(v, "{:.1f}"),
+                lb + _n(te, "{:.1f}"), lb + _n(v, "{:.1f}"),
                 _n(v / te if te else None, "{:.2f}"),
                 _n(st["noise"].get("residual_rms_ul_min"), "{:.2f}"),
                 _n(st["air"]["fraction_total"] * 100.0, "{:.1f}"),
@@ -461,11 +462,13 @@ def write_summary_report(runs: list, incomplete: list, not_performed: list,
     rows = []
     for r in sorted(runs, key=lambda x: x["experiment_name"]):
         s = r["stats"]
+        # "≥": the onset is not in the record, so the value can only be too low.
+        lb = "≥ " if s["teff"].get("lower_bound") else ""
         rows.append([
             s["experiment_name"], s["condition"] or "—", s["replicate"],
             _n(s["analysed_span_h"], "{:.1f}"),
-            _n(s["teff"]["T_eff_h"], "{:.1f}"),
-            _n(s["volume"]["V_dispensed_mL"], "{:.1f}"),
+            lb + _n(s["teff"]["T_eff_h"], "{:.1f}"),
+            lb + _n(s["volume"]["V_dispensed_mL"], "{:.1f}"),
             _n(s["volume"]["V_nominal_over_same_span_mL"], "{:.1f}"),
             _n(s["temperature"].get("T_mean_C"), "{:.1f}"),
             _n(s["noise"].get("residual_rms_ul_min"), "{:.2f}"),
@@ -477,6 +480,14 @@ def write_summary_report(runs: list, incomplete: list, not_performed: list,
          "V_nom (mL)", "T mean (°C)", "noise RMS (µL/min)", "SNR (dB)", "r_max"],
         rows, ["l", "l", "l"] + ["r"] * 8,
     ))
+    flowing = [r["stats"] for r in sorted(runs, key=lambda x: x["experiment_name"])
+               if r["stats"]["onset"].get("already_flowing_at_start")]
+    if flowing:
+        lines += ["", "**Already flowing when logging started** — the fill is not in "
+                  "the record. `≥` marks a lower bound, used only when the onset is "
+                  "the first reading itself.", ""]
+        for s in flowing:
+            lines.append(f"- `{s['experiment_name']}`: {s['onset']['how']}")
 
     # ── acquisition bookkeeping ───────────────────────────────────────────────
     lines += ["", "## Acquisition and correction detail", ""]

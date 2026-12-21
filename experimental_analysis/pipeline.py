@@ -195,7 +195,17 @@ def process_file(csv_path: pathlib.Path, out_root: pathlib.Path,
               f"{offs['window_h']} h{clip} ({offs['n_samples']} samples, "
               f"{100*(offs['air_fraction_in_window'] or 0):.0f}% air)")
     flow_corr = flow_raw - offs["offset_ul_min"]
-    if offs["implausible"]:
+    # A run declared in config.ALREADY_FLOWING_AT_START passes the gate on
+    # purpose: its fill is missing from the record, but the offset comes from the
+    # sensor table, so the zero is known and the onset can still be detected.
+    flowing = config.ALREADY_FLOWING_AT_START.get(
+        (str(metadata.get("campaign", "")), condition, experiment_rep))
+    if flowing and config.OFFSET_SOURCE != "sensor_table":
+        flowing = None
+    if offs["implausible"] and flowing:
+        print("  [NOTE] already flowing at the first reading (declared in config) — "
+              "the fill is not in the record; onset detected as usual")
+    elif offs["implausible"]:
         tripped = offs.get("window_offset_ul_min")
         if tripped is None:
             tripped = offs["offset_ul_min"]
@@ -247,6 +257,20 @@ def process_file(csv_path: pathlib.Path, out_root: pathlib.Path,
         onset_note = f"fixed by hand at {when}: {why}"
         print(f"  onset fixed by hand at {when} (detected: "
               f"{'—' if detected_s is None else round(detected_s / 3600.0, 4)} h) — {why}")
+    # Lower bound only if the onset is the first reading itself: then the start of
+    # the infusion is genuinely before the record. An onset found later (the
+    # uncapping of a capped tanda) was observed, and nothing before it is used.
+    unobserved = bool(flowing) and onset_s is not None and onset_s <= Ts
+    if flowing:
+        onset_note += (f"; already flowing when logging started — {flowing[1]}" +
+                       (f"; onset is the first reading, so T_eff and V_disp are lower "
+                        f"bounds (at most {flowing[0]:.0f} min missing)"
+                        if unobserved else
+                        "; the onset falls after the fill, so the missing fill does "
+                        "not affect T_eff or V_disp"))
+        if unobserved:
+            print(f"  [NOTE] onset is the first reading — T_eff and V_disp are lower "
+                  f"bounds (at most {flowing[0]:.0f} min missing)")
     onset_h = float(onset_s / 3600.0) if onset_s is not None else None
     if onset_h is None:
         raise IncompleteRun(
@@ -344,6 +368,9 @@ def process_file(csv_path: pathlib.Path, out_root: pathlib.Path,
         "offset_correction": offs,
         "onset": {"t_onset_h_on_logging_timebase": round(onset_h, 4),
                   "detected": onset_s is not None,
+                  "observed": not unobserved,
+                  "already_flowing_at_start": bool(flowing),
+                  "max_missing_min": flowing[0] if unobserved else 0.0,
                   "threshold_ul_min": round(float(onset_threshold), 6),
                   "how": onset_note,
                   "confirm": {"min_flow_ul_min": round(float(confirm_q), 3),
@@ -361,8 +388,12 @@ def process_file(csv_path: pathlib.Path, out_root: pathlib.Path,
             "V_nominal_over_same_span_mL": round(float(vol_nominal[-1]), 4),
             "deviation_from_reservoir_mL": round(v_disp - NOM_VOLUME_ML, 4),
             "integration_method": "cumulative trapezoid on a non-uniform grid",
+            "lower_bound": bool(unobserved),
         },
-        "teff": {"T_eff_h": round(teff_h, 4) if teff_h is not None else None},
+        # A run whose onset is its first reading (config.ALREADY_FLOWING_AT_START) is
+        # missing its first minutes: duration and volume can only be too low.
+        "teff": {"T_eff_h": round(teff_h, 4) if teff_h is not None else None,
+                 "lower_bound": bool(unobserved)},
         "temperature": temps,
         "flow_temperature_correlation": corr,
         "analysed_span_h": round(float(t_h[-1]), 4),
