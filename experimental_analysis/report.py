@@ -488,6 +488,13 @@ def write_summary_report(runs: list, incomplete: list, not_performed: list,
                   "the first reading itself.", ""]
         for s in flowing:
             lines.append(f"- `{s['experiment_name']}`: {s['onset']['how']}")
+    noted = [r["stats"] for r in sorted(runs, key=lambda x: x["experiment_name"])
+             if r["stats"].get("run_note")]
+    if noted:
+        lines += ["", "**Run notes** — observed during the run; the figures above are "
+                  "as measured, not corrected.", ""]
+        for s in noted:
+            lines.append(f"- `{s['experiment_name']}`: {s['run_note']}")
 
     # ── acquisition bookkeeping ───────────────────────────────────────────────
     lines += ["", "## Acquisition and correction detail", ""]

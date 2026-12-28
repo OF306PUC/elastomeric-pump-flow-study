@@ -106,6 +106,8 @@ def _offset_from_sensor_table(metadata: dict, flow_raw, t_log_h, air,
         "sensor": sensor,
         "table": config.OFFSET_TABLE.name,
         "table_verdict": entry["verdict"],
+        "table_verdict_original": entry.get("verdict_in_table", entry["verdict"]),
+        "verdict_confirmed_by": entry.get("confirmed"),
         "offset_ul_min": entry["offset_ul_min"],
         "sigma_ul_min": (window["sigma_ul_min"]
                          if window and window["n_samples"] > 1
@@ -202,6 +204,10 @@ def process_file(csv_path: pathlib.Path, out_root: pathlib.Path,
         (str(metadata.get("campaign", "")), condition, experiment_rep))
     if flowing and config.OFFSET_SOURCE != "sensor_table":
         flowing = None
+    run_note = config.RUN_NOTES.get(
+        (str(metadata.get("campaign", "")), condition, experiment_rep))
+    if run_note:
+        print(f"  [NOTE] run note (declared in config, figures not corrected): {run_note}")
     if offs["implausible"] and flowing:
         print("  [NOTE] already flowing at the first reading (declared in config) — "
               "the fill is not in the record; onset detected as usual")
@@ -397,6 +403,7 @@ def process_file(csv_path: pathlib.Path, out_root: pathlib.Path,
         "temperature": temps,
         "flow_temperature_correlation": corr,
         "analysed_span_h": round(float(t_h[-1]), 4),
+        "run_note": run_note,
     }
 
     out_dir = out_root / experiment_name
